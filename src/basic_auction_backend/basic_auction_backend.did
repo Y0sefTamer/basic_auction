@@ -1,3 +1,31 @@
+type Bid = record { amount : nat64; bidder : principal };
+type Item = record {
+  starting_price : nat64;
+  active : bool;
+  owner : principal;
+  bids : vec Bid;
+  name : text;
+  description : text;
+  new_owner : opt principal;
+};
+type Result = variant { Ok; Err : VoteError };
+type VoteError = variant {
+  UpdateError;
+  NoSuchList;
+  AccessRejected;
+  AlreadyBided;
+  ListIsNotActive;
+  BidBelowStartingPrice;
+};
 service : {
-    "greet": (text) -> (text) query;
+  bid_item : (nat64, nat64) -> (Result);
+  get_highest_bid : (nat64) -> (opt nat64) query;
+  get_item : (nat64) -> (opt Item) query;
+  get_item_count : () -> (nat32) query;
+  get_items : () -> (vec Item) query;
+  // يرجّع (id العنصر, عدد المزايدات عليه) لأكثر عنصر اتعمل عليه بيدز
+  get_most_bid_item : () -> (opt record { nat64; nat64 }) query;
+  list_item : (text, text, nat64) -> (nat64);
+  stop_item : (nat64) -> (Result);
+  update_item : (nat64, text, text, nat64) -> (Result);
 }
